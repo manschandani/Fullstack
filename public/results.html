@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Compass: Results</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f0f0f; 
+            color: #e5e5e5;
+        }
+        .accent-bg { background-color: #f59e0b; }
+        .accent-text { color: #facc15; }
+        .accent-hover:hover { background-color: #d97706; }
+        .container-bg { background-color: #1a1a1a; }
+        /* Shimmering gradient title style (horizontal scan) */
+        .shimmer-title {
+            background: linear-gradient(90deg,
+                #b45309 0%,
+                #b45309 40%,
+                #fde68a 50%,
+                #b45309 60%,
+                #b45309 100%
+            );
+            background-size: 300% 100%;
+            background-repeat: no-repeat;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent; /* Ensure visibility in WebKit */
+            animation: shimmer-scan 2.25s linear infinite;
+            text-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
+            will-change: background-position;
+            display: inline-block; /* Stable background sizing/positioning */
+        }
+        @keyframes shimmer-scan {
+            0% { background-position: -150% 0; }
+            100% { background-position: 150% 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .shimmer-title { animation: none; }
+        }
+        /* Loading styles copied from original index.html */
+        .loading-dot { animation: bounce 0.6s infinite alternate; }
+        .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-20 bg-gray-900 border-b border-yellow-600/50 shadow-2xl shadow-black/50">
+        <!-- FIXED: Increased max-w to 7xl for wider navigation area -->
+        <div class="max-w-7xl mx-auto p-4 flex justify-between items-center">
+            <a href="/" class="text-2xl font-bold accent-text hover:text-amber-400 transition duration-300 tracking-wider">The Scriptorium</a>
+            <div class="hidden sm:flex space-x-6 text-gray-400 text-sm font-medium">
+                <a href="/featured.html" class="hover:text-amber-400 transition">Featured Scrolls</a>
+                <a href="/results" class="hover:text-amber-400 transition">Grand Library</a>
+                <a href="/about.html" class="hover:text-amber-400 transition">About the Dao</a>
+            </div>
+            <button class="sm:hidden text-gray-300 hover:text-amber-400 transition text-lg">☰</button>
+        </div>
+    </nav>
+    
+    <!-- FIXED: Increased max-w for the main container -->
+    <div class="max-w-7xl mx-auto p-4 md:p-8">
+        <div class="container-bg shadow-2xl rounded-2xl overflow-hidden p-6 md:p-10">
+            <header class="text-center mb-10">
+                <h1 class="text-5xl font-extrabold accent-text tracking-tight">Search Results</h1>
+                <p class="text-gray-400 mt-2 text-xl italic">Grounded recommendations from the deepest vaults of knowledge.</p>
+            </header>
+
+            <!-- Search and Category Selection (Visible on Results Page for new searches) -->
+            <div id="search-container" class="space-y-6 mb-12">
+                <h2 class="text-2xl font-bold text-gray-200 border-l-4 border-amber-500 pl-3">New Search</h2>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="flex bg-gray-800 p-1 rounded-xl flex-shrink-0 border border-gray-700 w-full justify-around">
+                        <button class="category-btn w-full px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 text-gray-300" data-category="Book">Books</button>
+                        <button class="category-btn w-full px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 text-gray-300" data-category="Academic Paper">Scholarly Papers</button>
+                        <button class="category-btn w-full px-4 py-2 text-sm font-semibold rounded-lg transition-all duration-200 text-gray-300" data-category="Light Novel">Light Novels</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <input type="text" id="user-query" placeholder="Refine your current query or start a new one..."
+                           class="flex-grow p-4 bg-gray-800 text-gray-100 border border-gray-700 rounded-xl focus:ring-amber-500 focus:border-amber-500 shadow-inner text-lg"
+                           onkeydown="if(event.key === 'Enter') handleSearchSubmit()">
+                    <button id="search-btn"
+                            class="accent-bg text-gray-900 px-8 py-4 rounded-xl font-extrabold accent-hover transition duration-300 shadow-lg shadow-amber-500/30 flex items-center justify-center disabled:opacity-50">
+                        Seek Guidance
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recommendation Results Area -->
+            <div id="results-area" class="mt-12">
+                
+                <!-- Loading Indicator -->
+                <div id="loading-indicator" class="hidden text-center p-8">
+                    <div class="flex justify-center items-center space-x-2">
+                        <div class="loading-dot w-4 h-4 accent-bg rounded-full"></div>
+                        <div class="loading-dot w-4 h-4 accent-bg rounded-full"></div>
+                        <div class="loading-dot w-4 h-4 accent-bg rounded-full"></div>
+                    </div>
+                    <p id="loading-text" class="text-gray-400 mt-4 text-lg font-semibold">Searching the library...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div id="error-message" class="hidden p-4 bg-red-900/50 border-l-4 border-red-500 text-red-300 rounded-lg">
+                    <p class="font-bold">Error:</p>
+                    <p id="error-text"></p>
+                </div>
+
+                <!-- Recommendations List -->
+                <div id="recommendations-list" class="space-y-8">
+                    <p class="text-center text-gray-500 italic p-10">Enter a query above or click a category on the home page to start your search.</p>
+                    <!-- Recommendations will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the shared logic and initialize the results page -->
+    <script src="/app.js" type="module"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.initializeResultsPage) {
+                initializeResultsPage();
+            }
+        });
+    </script>
+</body>
+</html>
